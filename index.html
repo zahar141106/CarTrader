@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Garage Business</title>
+
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+
+<header class="top-bar">
+
+    <div class="logo">
+        GARAGE BUSINESS
+    </div>
+
+    <div class="balance">
+        💰 <span id="money">100 000</span> ₽
+    </div>
+
+</header>
+
+
+<aside class="car-info">
+
+    <h1 id="car-name">Audi 80 B3</h1>
+
+    <div class="car-year" id="car-year">
+        1987
+    </div>
+
+    <div class="price-block">
+
+        <span>Цена автомобиля</span>
+
+        <strong>
+            <span id="car-price">80 000</span> ₽
+        </strong>
+
+    </div>
+
+
+    <div class="stat">
+
+        <div class="stat-header">
+            <span>Двигатель</span>
+            <span id="engine-value">72%</span>
+        </div>
+
+        <div class="stat-bar">
+            <div
+                id="engine-bar"
+                class="stat-fill"
+                style="width:72%"
+            ></div>
+        </div>
+
+    </div>
+
+
+    <div class="stat">
+
+        <div class="stat-header">
+            <span>Кузов</span>
+            <span id="body-value">85%</span>
+        </div>
+
+        <div class="stat-bar">
+            <div
+                id="body-bar"
+                class="stat-fill"
+                style="width:85%"
+            ></div>
+        </div>
+
+    </div>
+
+
+    <div class="stat">
+
+        <div class="stat-header">
+            <span>Подвеска</span>
+            <span id="suspension-value">61%</span>
+        </div>
+
+        <div class="stat-bar">
+            <div
+                id="suspension-bar"
+                class="stat-fill"
+                style="width:61%"
+            ></div>
+        </div>
+
+    </div>
+
+
+    <div class="stat">
+
+        <div class="stat-header">
+            <span>Салон</span>
+            <span id="interior-value">90%</span>
+        </div>
+
+        <div class="stat-bar">
+            <div
+                id="interior-bar"
+                class="stat-fill"
+                style="width:90%"
+            ></div>
+        </div>
+
+    </div>
+
+
+    <div class="car-details">
+
+        <div>
+            <span>Мощность</span>
+
+            <strong>
+                <span id="horsepower">90</span> л.с.
+            </strong>
+        </div>
+
+        <div>
+            <span>Макс. скорость</span>
+
+            <strong>
+                <span id="max-speed">165</span> км/ч
+            </strong>
+        </div>
+
+    </div>
+
+</aside>
+
+
+<div class="actions">
+
+    <button
+        id="market-button"
+        class="action-button"
+    >
+        🚗 Рынок
+    </button>
+
+    <button
+        id="repair-button"
+        class="action-button"
+    >
+        🔧 Ремонт
+    </button>
+
+    <button
+        id="tuning-button"
+        class="action-button"
+    >
+        🎨 Тюнинг
+    </button>
+
+    <button
+        id="sell-button"
+        class="action-button primary"
+    >
+        💰 Продать
+    </button>
+
+</div>
+
+
+<!-- РЕМОНТ -->
+
+<aside
+    id="repair-panel"
+    class="side-panel hidden"
+>
+
+    <div class="panel-header">
+
+        <div>
+            <h2>Ремонт</h2>
+
+            <p>
+                Улучшите состояние автомобиля
+            </p>
+        </div>
+
+        <button
+            id="close-repair"
+            class="close-button"
+        >
+            ×
+        </button>
+
+    </div>
+
+
+    <div class="repair-item">
+
+        <div class="repair-info">
+
+            <div>
+                <strong>Двигатель</strong>
+
+                <span>
+                    <span id="repair-engine-value">72</span>%
+                </span>
+            </div>
+
+            <small>+10% состояния</small>
+
+        </div>
+
+        <button
+            class="repair-buy"
+            data-part="engine"
+        >
+            8 000 ₽
+        </button>
+
+    </div>
+
+
+    <div class="repair-item">
+
+        <div class="repair-info">
+
+            <div>
+                <strong>Кузов</strong>
+
+                <span>
+                    <span id="repair-body-value">85</span>%
+                </span>
+            </div>
+
+            <small>+10% состояния</small>
+
+        </div>
+
+        <button
+            class="repair-buy"
+            data-part="body"
+        >
+            5 000 ₽
+        </button>
+
+    </div>
+
+
+    <div class="repair-item">
+
+        <div class="repair-info">
+
+            <div>
+                <strong>Подвеска</strong>
+
+                <span>
+                    <span id="repair-suspension-value">61</span>%
+                </span>
+            </div>
+
+            <small>+10% состояния</small>
+
+        </div>
+
+        <button
+            class="repair-buy"
+            data-part="suspension"
+        >
+            6 000 ₽
+        </button>
+
+    </div>
+
+
+    <div class="repair-item">
+
+        <div class="repair-info">
+
+            <div>
+                <strong>Салон</strong>
+
+                <span>
+                    <span id="repair-interior-value">90</span>%
+                </span>
+            </div>
+
+            <small>+10% состояния</small>
+
+        </div>
+
+        <button
+            class="repair-buy"
+            data-part="interior"
+        >
+            3 000 ₽
+        </button>
+
+    </div>
+
+</aside>
+
+
+<!-- РЫНОК -->
+
+<aside
+    id="market-panel"
+    class="side-panel market-panel hidden"
+>
+
+    <div class="panel-header">
+
+        <div>
+            <h2>Рынок</h2>
+
+            <p>
+                Автомобили на продажу
+            </p>
+        </div>
+
+        <button
+            id="close-market"
+            class="close-button"
+        >
+            ×
+        </button>
+
+    </div>
+
+    <div id="market-list"></div>
+
+</aside>
+
+
+<!-- СДЕЛКА -->
+
+<aside
+    id="deal-panel"
+    class="side-panel hidden"
+>
+
+    <div class="panel-header">
+
+        <div>
+            <h2 id="deal-name">
+                Audi 80 B3
+            </h2>
+
+            <p id="deal-year">
+                1987
+            </p>
+        </div>
+
+        <button
+            id="close-deal"
+            class="close-button"
+        >
+            ×
+        </button>
+
+    </div>
+
+
+    <div class="deal-price">
+
+        <span>
+            Цена продавца
+        </span>
+
+        <strong>
+            <span id="deal-price">60 000</span> ₽
+        </strong>
+
+    </div>
+
+
+    <div class="deal-stats">
+
+        <div>
+            <span>Двигатель</span>
+            <strong id="deal-engine">60%</strong>
+        </div>
+
+        <div>
+            <span>Кузов</span>
+            <strong id="deal-body">60%</strong>
+        </div>
+
+        <div>
+            <span>Подвеска</span>
+            <strong id="deal-suspension">60%</strong>
+        </div>
+
+        <div>
+            <span>Салон</span>
+            <strong id="deal-interior">60%</strong>
+        </div>
+
+    </div>
+
+
+    <button
+        id="buy-car"
+        class="action-button primary full"
+    >
+        Купить
+    </button>
+
+</aside>
+
+
+<script type="module" src="/main.js"></script>
+
+</body>
+
+</html>
