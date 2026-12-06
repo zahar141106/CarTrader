@@ -4,11 +4,11 @@
 
 The goal is to build your own automotive business by purchasing cars, managing your garage, upgrading vehicles, and making profitable deals.
 
-## 🎮 Live Demo
+## Live Demo
 
 [Play Garage Business](https://zahar141106.github.io/cargame/)
 
-## ✨ Features
+## Features
 
 - **3D Garage** — explore your personal garage with 3D car models
 - **Car Market** — browse available vehicles and purchase cars
@@ -19,7 +19,7 @@ The goal is to build your own automotive business by purchasing cars, managing y
 - **Multiple Vehicles** — collect different cars and display them in your garage
 - **Race Section** — access the racing part of the game
 
-## 🛠️ Technologies
+## Technologies
 
 - JavaScript (ES6+)
 - Three.js
@@ -28,7 +28,7 @@ The goal is to build your own automotive business by purchasing cars, managing y
 - CSS3
 - GLB / glTF 3D models
 
-## 🚀 Getting Started
+## Getting Started
 
 ### Prerequisites
 
@@ -63,7 +63,7 @@ npm run dev
 
 5. Open the local URL provided by Vite in your browser.
 
-## 📦 Production Build
+## Production Build
 
 To create a production build:
 
@@ -79,7 +79,7 @@ To preview the production build locally:
 npm run preview
 ```
 
-## 🌐 Deployment
+## Deployment
 
 The project is deployed using **GitHub Pages** and GitHub Actions.
 
@@ -87,7 +87,7 @@ Every push to the `main` branch triggers an automated build and deployment workf
 
 Live version: https://zahar141106.github.io/cargame/
 
-## 📁 Project Structure
+## Project Structure
 
 ```text
 cargame/
@@ -108,11 +108,11 @@ cargame/
 └── vite.config.js
 ```
 
-## 🚧 Development Status
+## Development Status
 
 Garage Business is an ongoing personal project. New gameplay mechanics, vehicles, and improvements are planned as development continues.
 
-## 👨‍💻 Author
+## Author
 
 **Zahar**
 
