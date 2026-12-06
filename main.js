@@ -60,7 +60,7 @@ const marketCars = [
         id: 'priora',
         name: 'ВАЗ Приора',
         year: 2010,
-        model: './models/vaz-pirora.glb',
+        model: './models/vaz-priora.glb',
         price: 125000,
         horsepower: 98,
         maxSpeed: 183,
@@ -920,47 +920,68 @@ function renderGarageCars() {
 
     clearGarageCars();
 
+    const carsToRender = [];
 
-    const main =
-        playerCars.find(
-            car =>
-                car.id === mainCarId
-        );
+    const main = playerCars.find(
+        car => car.id === mainCarId
+    );
 
-
-    const resale =
-        playerCars.find(
-            car =>
-                car.id === resaleCarId
-        );
-
+    const resale = playerCars.find(
+        car => car.id === resaleCarId
+    );
 
     if (main) {
-
-        loadGarageCar(
-            main,
-            {
-                x: -5.2,
-                z: 1.3
-            },
-            'main'
-        );
-
+        carsToRender.push({
+            car: main,
+            role: 'main'
+        });
     }
-
 
     if (resale) {
+        carsToRender.push({
+            car: resale,
+            role: 'resale'
+        });
+    }
+
+    playerCars.forEach(car => {
+        if (
+            car.id !== mainCarId &&
+            car.id !== resaleCarId
+        ) {
+            carsToRender.push({
+                car,
+                role: 'other'
+            });
+        }
+    });
+
+    const positions = [
+        { x: -5.2, z: 1.3 },
+        { x: 5.2, z: 1.3 },
+        { x: 0, z: 1.3 },
+        { x: -5.2, z: -4.2 },
+        { x: 0, z: -4.2 },
+        { x: 5.2, z: -4.2 }
+    ];
+
+    carsToRender.forEach((entry, index) => {
+
+        if (!positions[index]) {
+            console.warn(
+                'Для автомобиля нет свободного места в гараже:',
+                entry.car.name
+            );
+            return;
+        }
 
         loadGarageCar(
-            resale,
-            {
-                x: 5.2,
-                z: 1.3
-            },
-            'resale'
+            entry.car,
+            positions[index],
+            entry.role
         );
 
-    }
+    });
 
 }
 
