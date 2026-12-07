@@ -810,7 +810,7 @@ style.textContent = `
     display: none;
 }
 
-@media (orientation: landscape) and (max-height: 600px) {
+@media (pointer: coarse) {
     .car-info {
         left: 12px;
         bottom: 12px;
