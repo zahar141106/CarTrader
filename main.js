@@ -6,6 +6,7 @@ import { createGarageActions } from './src/garageActions.js';
 import { createMarket } from './src/market.js';
 import { updateCarInfo } from './src/carInfo.js';
 import { marketCars } from './src/cars.js';
+import { createTuning } from './src/tuning.js';
 import './src/garage.js';
 import { playerState, getMainCar, getResaleCar, selectMainCar, selectResaleCar, sellPlayerCar, buyPlayerCar } from './src/player.js';
 import { scene, camera, renderer, controls } from './src/scene.js';
@@ -124,6 +125,14 @@ const { openMarket } = createMarket({
     setCurrentPage
 });
 
+const { openTuning } = createTuning({
+    getMainCar,
+    playerState,
+    showNotice,
+    renderUI,
+    setCurrentPage
+});
+
 function openPage(page) {
 
     currentPage = page;
@@ -163,143 +172,6 @@ function openPage(page) {
         openRaces();
 
         return;
-
-    }
-
-}
-
-function openTuning() {
-
-    const car = getMainCar();
-
-    const modal = document.createElement('div');
-
-    modal.className = 'modal';
-
-    modal.innerHTML = `
-
-            <div class="modal-window">
-
-                <div class="modal-header">
-
-                    <h2>
-                        🔧 ТЮНИНГ
-                    </h2>
-
-                    <button
-                        class="close-button"
-                        data-close
-                    >
-                        ×
-                    </button>
-
-                </div>
-
-                <div class="choice-window">
-
-                    ${car
-
-            ? `
-
-                            <div class="choice-title">
-
-                                ${car.name}
-
-                            </div>
-
-                            <div class="stats">
-
-                                Мощность:
-                                ${car.horsepower} л.с.
-
-                                <br>
-
-                                Максимальная скорость:
-                                ${car.maxSpeed} км/ч
-
-                            </div>
-
-                            <button
-                                class="action-button"
-                                data-upgrade
-                            >
-                                УЛУЧШИТЬ ДВИГАТЕЛЬ · 10 000 ₽
-                            </button>
-
-                        `
-
-            :
-
-            `
-
-                            <div class="choice-title">
-                                У вас нет основной машины
-                            </div>
-
-                            <div class="stats">
-                                Купите автомобиль на рынке.
-                            </div>
-
-                        `
-
-        }
-
-                </div>
-
-            </div>
-
-        `;
-
-
-    document.body.appendChild(
-        modal
-    );
-
-
-    modal.querySelector('[data-close]').addEventListener('click', () => {
-
-                modal.remove();
-
-                currentPage = 'garage';
-
-                renderUI();
-
-            }
-        );
-
-
-    const upgrade = modal.querySelector('[data-upgrade]' );
-
-    if (upgrade) {
-
-        upgrade.addEventListener('click', () => {
-
-                if (playerState.money < 10000) {
-
-                    showNotice(
-                        'Недостаточно денег'
-                    );
-
-                    return;
-
-                }
-
-                playerState.money -= 10000;
-
-                car.horsepower += 10;
-
-                car.maxSpeed += 5;
-
-                modal.remove();
-
-                renderUI();
-
-                showNotice(
-                    'Двигатель улучшен'
-                );
-
-            }
-        );
 
     }
 
@@ -490,7 +362,3 @@ function animate() {
 }
 
 animate();
-
-
-
-
