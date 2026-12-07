@@ -1,12 +1,12 @@
-# Garage Business
+# CAR TRADER
 
-**Garage Business** is a browser-based 3D car business simulator built with JavaScript and Three.js.
+**CAR TRADER** is a browser-based 3D car business simulator built with JavaScript and Three.js.
 
 The goal is to build your own automotive business by purchasing cars, managing your garage, upgrading vehicles, and making profitable deals.
 
 ## Live Demo
 
-[Play Garage Business](https://zahar141106.github.io/cargame/)
+[Play CAR TRADER](https://zahar141106.github.io/cargame/)
 
 ## Features
 
@@ -110,7 +110,7 @@ cargame/
 
 ## Development Status
 
-Garage Business is an ongoing personal project. New gameplay mechanics, vehicles, and improvements are planned as development continues.
+CAR TRADER is an ongoing personal project. New gameplay mechanics, vehicles, and improvements are planned as development continues.
 
 ## Author
 

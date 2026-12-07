@@ -1,374 +1,16 @@
-﻿    import * as THREE from 'three';
-    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-    import { marketCars } from './src/cars.js';
-    import './src/garage.js';
-    import { playerState, getMainCar, getResaleCar, selectMainCar, selectResaleCar, sellPlayerCar, buyPlayerCar } from './src/player.js';
-    import { scene, camera, renderer, controls } from './src/scene.js';
-
-    const loader =
-        new GLTFLoader();
-
-
-    let garageModels = [];
-
-    function clearGarageCars() {
-
-        garageModels.forEach(
-            model => {
-
-                scene.remove(model);
-
-                disposeModel(model);
-
-            }
-        );
-
-
-        garageModels = [];
-
-    }
-
-    function disposeModel(model) {
-
-        model.traverse(
-            object => {
-
-                if (object.geometry) {
-
-                    object.geometry.dispose();
-
-                }
-
-
-                if (object.material) {
-
-                    if (
-                        Array.isArray(
-                            object.material
-                        )
-                    ) {
-
-                        object.material.forEach(
-                            material =>
-                                material.dispose()
-                        );
-
-                    } else {
-
-                        object.material.dispose();
-
-                    }
-
-                }
-
-            }
-        );
-
-    }
-
-    function createTextSprite(
-        text,
-        color
-    ) {
-
-        const canvas =
-            document.createElement(
-                'canvas'
-            );
-
-
-        canvas.width = 1024;
-
-        canvas.height = 256;
-
-
-        const ctx =
-            canvas.getContext('2d');
-
-
-        ctx.font =
-            'bold 80px Arial';
-
-        ctx.textAlign =
-            'center';
-
-        ctx.textBaseline =
-            'middle';
-
-        ctx.shadowColor =
-            color;
-
-        ctx.shadowBlur =
-            20;
-
-        ctx.fillStyle =
-            color;
-
-
-        ctx.fillText(
-            text,
-            512,
-            128
-        );
-
-
-        const texture =
-            new THREE.CanvasTexture(
-                canvas
-            );
-
-
-        const material =
-            new THREE.SpriteMaterial({
-                map: texture,
-                transparent: true
-            });
-
-
-        const sprite =
-            new THREE.Sprite(
-                material
-            );
-
-
-        sprite.scale.set(
-            2.5,
-            0.63,
-            1
-        );
-
-
-        return sprite;
-
-    }
-
-    function loadGarageCar(
-        car,
-        position,
-        role
-    ) {
-
-        loader.load(
-
-            car.model,
-
-            gltf => {
-
-                const model =
-                    gltf.scene;
-
-
-                model.traverse(
-                    object => {
-
-                        if (
-                            object.isMesh
-                        ) {
-
-                            object.castShadow = true;
-
-                            object.receiveShadow = true;
-
-                        }
-
-                    }
-                );
-
-                let box =
-                    new THREE.Box3()
-                        .setFromObject(
-                            model
-                        );
-
-
-                const size =
-                    new THREE.Vector3();
-
-
-                const center =
-                    new THREE.Vector3();
-
-
-                box.getSize(size);
-
-                box.getCenter(center);
-
-                model.position.x -=
-                    center.x;
-
-                model.position.z -=
-                    center.z;
-
-                box.setFromObject(model);
-
-                model.position.y -=
-                    box.min.y;
-
-                box.setFromObject(model);
-
-                box.getSize(size);
-
-
-                const largest =
-                    Math.max(
-                        size.x,
-                        size.z
-                    );
-
-
-                if (largest > 0) {
-
-                    const scale =
-                        4.8 / largest;
-
-                    model.scale.setScalar(
-                        scale
-                    );
-
-                }
-
-                box.setFromObject(model);
-
-                model.position.y -=
-                    box.min.y;
-
-
-                model.position.x =
-                    position.x;
-
-                model.position.z =
-                    position.z;
-
-
-                model.rotation.y =
-                    Math.PI;
-
-
-                scene.add(model);
-
-                garageModels.push(model);
-
-                const color =
-                    role === 'main'
-                        ? '#3cff5c'
-                        : '#ffad32';
-
-
-                const label =
-                    createTextSprite(
-                        role === 'main'
-                            ? 'ОСНОВНАЯ'
-                            : 'ПЕРЕКУПСКАЯ',
-                        color
-                    );
-
-
-                label.position.set(
-                    position.x,
-                    3.3,
-                    position.z
-                );
-
-
-                scene.add(label);
-
-                garageModels.push(label);
-
-            },
-
-            undefined,
-
-            error => {
-
-                console.error(
-                    'Ошибка загрузки:',
-                    car.model
-                );
-
-                console.error(error);
-
-            }
-
-        );
-
-    }
-
-    function renderGarageCars() {
-
-        clearGarageCars();
-
-        const carsToRender = [];
-
-        const main = playerState.playerCars.find(
-            car => car.id === playerState.mainCarId
-        );
-
-        const resale = playerState.playerCars.find(
-            car => car.id === playerState.resaleCarId
-        );
-
-        if (main) {
-            carsToRender.push({
-                car: main,
-                role: 'main'
-            });
-        }
-
-        if (resale) {
-            carsToRender.push({
-                car: resale,
-                role: 'resale'
-            });
-        }
-
-        playerState.playerCars.forEach(car => {
-            if (
-                car.id !== playerState.mainCarId &&
-                car.id !== playerState.resaleCarId
-            ) {
-                carsToRender.push({
-                    car,
-                    role: 'other'
-                });
-            }
-        });
-
-        const positions = [
-            { x: -5.2, z: 1.3 },
-            { x: 5.2, z: 1.3 },
-            { x: 0, z: 1.3 },
-            { x: -5.2, z: -4.2 },
-            { x: 0, z: -4.2 },
-            { x: 5.2, z: -4.2 }
-        ];
-
-        carsToRender.forEach((entry, index) => {
-
-            if (!positions[index]) {
-                console.warn(
-                    'Для автомобиля нет свободного места в гараже:',
-                    entry.car.name
-                );
-                return;
-            }
-
-            loadGarageCar(
-                entry.car,
-                positions[index],
-                entry.role
-            );
-
-        });
-
-    }
-
-    const style =
-        document.createElement(
-            'style'
-        );
-
-
-    style.textContent = `
+﻿import { renderGarageCars } from './src/garageCars.js';
+import { marketCars } from './src/cars.js';
+import './src/garage.js';
+import { playerState, getMainCar, getResaleCar, selectMainCar, selectResaleCar, sellPlayerCar, buyPlayerCar } from './src/player.js';
+import { scene, camera, renderer, controls } from './src/scene.js';
+
+const style =
+    document.createElement(
+        'style'
+    );
+
+
+style.textContent = `
 
         * {
             box-sizing: border-box;
@@ -913,77 +555,77 @@
 
     `;
 
-    document.head.appendChild(style);
+document.head.appendChild(style);
 
 
-    const ui =
-        document.createElement('div');
+const ui =
+    document.createElement('div');
 
-    ui.id = 'game-ui';
+ui.id = 'game-ui';
 
-    ui.style.position = 'fixed';
-    ui.style.inset = '0';
-    ui.style.zIndex = '100';
+ui.style.position = 'fixed';
+ui.style.inset = '0';
+ui.style.zIndex = '100';
 
-    document.body.appendChild(ui);
+document.body.appendChild(ui);
 
-    function showNotice(text) {
+function showNotice(text) {
 
-        const old =
-            document.querySelector(
-                '.notice'
-            );
-
-
-        if (old) {
-            old.remove();
-        }
-
-
-        const notice =
-            document.createElement('div');
-
-
-        notice.className =
-            'notice';
-
-
-        notice.textContent =
-            text;
-
-
-        document.body.appendChild(
-            notice
+    const old =
+        document.querySelector(
+            '.notice'
         );
 
 
-        setTimeout(
-            () => {
-
-                notice.remove();
-
-            },
-            2500
-        );
-
+    if (old) {
+        old.remove();
     }
 
 
-    let currentPage = 'garage';
-
-    function renderUI() {
-
-        ui.innerHTML = '';
-
-        const topbar =
-            document.createElement('div');
+    const notice =
+        document.createElement('div');
 
 
-        topbar.className =
-            'topbar';
+    notice.className =
+        'notice';
 
 
-        topbar.innerHTML = `
+    notice.textContent =
+        text;
+
+
+    document.body.appendChild(
+        notice
+    );
+
+
+    setTimeout(
+        () => {
+
+            notice.remove();
+
+        },
+        2500
+    );
+
+}
+
+
+let currentPage = 'garage';
+
+function renderUI() {
+
+    ui.innerHTML = '';
+
+    const topbar =
+        document.createElement('div');
+
+
+    topbar.className =
+        'topbar';
+
+
+    topbar.innerHTML = `
 
             <div class="logo">
                 CAR <span>TRADER</span>
@@ -1028,51 +670,51 @@
         `;
 
 
-        ui.appendChild(topbar);
+    ui.appendChild(topbar);
 
 
-        if (
-            currentPage === 'garage'
-        ) {
+    if (
+        currentPage === 'garage'
+    ) {
 
-            renderGarageUI();
-
-        }
-
-        document
-            .querySelectorAll('.nav-button')
-            .forEach(button => {
-
-                button.addEventListener(
-                    'click',
-                    () => {
-
-                        const page =
-                            button.dataset.page;
-
-
-                        openPage(page);
-
-                    }
-                );
-
-            });
-
-            updateCarInfo();
+        renderGarageUI();
 
     }
 
-    function renderGarageUI() {
+    document
+        .querySelectorAll('.nav-button')
+        .forEach(button => {
 
-        const side =
-            document.createElement('div');
+            button.addEventListener(
+                'click',
+                () => {
+
+                    const page =
+                        button.dataset.page;
 
 
-        side.className =
-            'side-panel';
+                    openPage(page);
+
+                }
+            );
+
+        });
+
+    updateCarInfo();
+
+}
+
+function renderGarageUI() {
+
+    const side =
+        document.createElement('div');
 
 
-        side.innerHTML = `
+    side.className =
+        'side-panel';
+
+
+    side.innerHTML = `
 
             <div class="side-title">
                 ГАРАЖ
@@ -1118,61 +760,59 @@
                 <br><br>
 
                 Основная:
-                ${
-                    getMainCar()
-                        ? getMainCar().name
-                        : 'нет'
-                }
+                ${getMainCar()
+            ? getMainCar().name
+            : 'нет'
+        }
 
                 <br>
 
                 Перекупская:
-                ${
-                    getResaleCar()
-                        ? getResaleCar().name
-                        : 'нет'
-                }
+                ${getResaleCar()
+            ? getResaleCar().name
+            : 'нет'
+        }
 
             </div>
 
         `;
 
 
-        ui.appendChild(side);
+    ui.appendChild(side);
 
 
-        side
-            .querySelectorAll(
-                '[data-garage-action]'
-            )
-            .forEach(item => {
+    side
+        .querySelectorAll(
+            '[data-garage-action]'
+        )
+        .forEach(item => {
 
-                item.addEventListener(
-                    'click',
-                    () => {
+            item.addEventListener(
+                'click',
+                () => {
 
-                        showNotice(
-                            'Этот раздел добавим следующим этапом'
-                        );
+                    showNotice(
+                        'Этот раздел добавим следующим этапом'
+                    );
 
-                    }
-                );
+                }
+            );
 
-            });
+        });
 
-        if (
-            playerState.playerCars.length === 0
-        ) {
+    if (
+        playerState.playerCars.length === 0
+    ) {
 
-            const empty =
-                document.createElement('div');
-
-
-            empty.className =
-                'empty-garage';
+        const empty =
+            document.createElement('div');
 
 
-            empty.innerHTML = `
+        empty.className =
+            'empty-garage';
+
+
+        empty.innerHTML = `
 
                 <div class="empty-garage-title">
                     У вас пока нет транспорта
@@ -1185,148 +825,148 @@
             `;
 
 
-            ui.appendChild(empty);
+        ui.appendChild(empty);
 
 
-            return;
-
-        }
-
-
-
-        const bottom =
-            document.createElement('div');
-
-
-        bottom.className =
-            'bottom-panel';
-
-
-        const main =
-            getMainCar();
-
-
-        const resale =
-            getResaleCar();
-
-
-        if (main) {
-
-            bottom.appendChild(
-                createCarCard(
-                    main,
-                    'main'
-                )
-            );
-
-        }
-
-
-        if (resale) {
-
-            bottom.appendChild(
-                createCarCard(
-                    resale,
-                    'resale'
-                )
-            );
-
-        }
-
-        const otherCars =
-            playerState.playerCars.filter(
-                car =>
-                    car.id !== playerState.mainCarId &&
-                    car.id !== playerState.resaleCarId
-            );
-
-
-        otherCars.forEach(
-            car => {
-
-                bottom.appendChild(
-                    createCarCard(
-                        car,
-                        'other'
-                    )
-                );
-
-            }
-        );
-
-
-        ui.appendChild(bottom);
+        return;
 
     }
 
 
-    function createCarCard(
-        car,
-        role
+
+    const bottom =
+        document.createElement('div');
+
+
+    bottom.className =
+        'bottom-panel';
+
+
+    const main =
+        getMainCar();
+
+
+    const resale =
+        getResaleCar();
+
+
+    if (main) {
+
+        bottom.appendChild(
+            createCarCard(
+                main,
+                'main'
+            )
+        );
+
+    }
+
+
+    if (resale) {
+
+        bottom.appendChild(
+            createCarCard(
+                resale,
+                'resale'
+            )
+        );
+
+    }
+
+    const otherCars =
+        playerState.playerCars.filter(
+            car =>
+                car.id !== playerState.mainCarId &&
+                car.id !== playerState.resaleCarId
+        );
+
+
+    otherCars.forEach(
+        car => {
+
+            bottom.appendChild(
+                createCarCard(
+                    car,
+                    'other'
+                )
+            );
+
+        }
+    );
+
+
+    ui.appendChild(bottom);
+
+}
+
+
+function createCarCard(
+    car,
+    role
+) {
+
+    const card =
+        document.createElement('div');
+
+
+    card.className =
+        'car-card';
+
+
+    if (
+        role === 'main'
     ) {
 
-        const card =
-            document.createElement('div');
+        card.classList.add(
+            'main'
+        );
+
+    }
 
 
-        card.className =
-            'car-card';
+    if (
+        role === 'resale'
+    ) {
+
+        card.classList.add(
+            'resale'
+        );
+
+    }
 
 
-        if (
-            role === 'main'
-        ) {
+    let roleText = 'В ГАРАЖЕ';
 
-            card.classList.add(
-                'main'
-            );
-
-        }
+    let roleClass = '';
 
 
-        if (
-            role === 'resale'
-        ) {
+    if (
+        role === 'main'
+    ) {
 
-            card.classList.add(
-                'resale'
-            );
+        roleText =
+            '● ОСНОВНАЯ МАШИНА';
 
-        }
+        roleClass =
+            'main';
 
-
-        let roleText = 'В ГАРАЖЕ';
-
-        let roleClass = '';
+    }
 
 
-        if (
-            role === 'main'
-        ) {
+    if (
+        role === 'resale'
+    ) {
 
-            roleText =
-                '● ОСНОВНАЯ МАШИНА';
+        roleText =
+            '● МАШИНА ДЛЯ ПЕРЕКУПСТВА';
 
-            roleClass =
-                'main';
+        roleClass =
+            'resale';
 
-        }
-
-
-        if (
-            role === 'resale'
-        ) {
-
-            roleText =
-                '● МАШИНА ДЛЯ ПЕРЕКУПСТВА';
-
-            roleClass =
-                'resale';
-
-        }
+    }
 
 
-        card.innerHTML = `
+    card.innerHTML = `
 
             <div class="role ${roleClass}">
                 ${roleText}
@@ -1368,59 +1008,59 @@
         `;
 
 
-        card
-            .querySelector(
-                '[data-action="main"]'
-            )
-            .addEventListener(
-                'click',
-                event => {
+    card
+        .querySelector(
+            '[data-action="main"]'
+        )
+        .addEventListener(
+            'click',
+            event => {
 
-                    event.stopPropagation();
+                event.stopPropagation();
 
-                    setMainCar(car.id);
+                setMainCar(car.id);
 
-                }
-            );
-
-
-        card
-            .querySelector(
-                '[data-action="resale"]'
-            )
-            .addEventListener(
-                'click',
-                event => {
-
-                    event.stopPropagation();
-
-                    setResaleCar(car.id);
-
-                }
-            );
+            }
+        );
 
 
-        card
-            .querySelector(
-                '[data-action="sell"]'
-            )
-            .addEventListener(
-                'click',
-                event => {
+    card
+        .querySelector(
+            '[data-action="resale"]'
+        )
+        .addEventListener(
+            'click',
+            event => {
 
-                    event.stopPropagation();
+                event.stopPropagation();
 
-                    sellCar(car.id);
+                setResaleCar(car.id);
 
-                }
-            );
+            }
+        );
 
 
-        return card;
+    card
+        .querySelector(
+            '[data-action="sell"]'
+        )
+        .addEventListener(
+            'click',
+            event => {
 
-    }
+                event.stopPropagation();
 
-    function updateCarInfo() {
+                sellCar(car.id);
+
+            }
+        );
+
+
+    return card;
+
+}
+
+function updateCarInfo() {
 
     const panel = document.getElementById('car-info');
     const car = getMainCar();
@@ -1514,73 +1154,73 @@ function sellCar(id) {
     );
 }
 
-    function openPage(page) {
+function openPage(page) {
 
-        currentPage = page;
-
-
-        if (
-            page === 'garage'
-        ) {
-
-            renderUI();
-
-            return;
-
-        }
+    currentPage = page;
 
 
-        if (
-            page === 'market'
-        ) {
+    if (
+        page === 'garage'
+    ) {
 
-            renderUI();
+        renderUI();
 
-            openMarket();
-
-            return;
-
-        }
-
-
-        if (
-            page === 'tuning'
-        ) {
-
-            renderUI();
-
-            openTuning();
-
-            return;
-
-        }
-
-
-        if (
-            page === 'races'
-        ) {
-
-            renderUI();
-
-            openRaces();
-
-            return;
-
-        }
+        return;
 
     }
 
-    function openMarket() {
 
-        const modal =
-            document.createElement('div');
+    if (
+        page === 'market'
+    ) {
+
+        renderUI();
+
+        openMarket();
+
+        return;
+
+    }
 
 
-        modal.className =
-            'modal';
+    if (
+        page === 'tuning'
+    ) {
+
+        renderUI();
+
+        openTuning();
+
+        return;
+
+    }
 
 
-        modal.innerHTML = `
+    if (
+        page === 'races'
+    ) {
+
+        renderUI();
+
+        openRaces();
+
+        return;
+
+    }
+
+}
+
+function openMarket() {
+
+    const modal =
+        document.createElement('div');
+
+
+    modal.className =
+        'modal';
+
+
+    modal.innerHTML = `
 
             <div class="modal-window">
 
@@ -1606,31 +1246,31 @@ function sellCar(id) {
         `;
 
 
-        document.body.appendChild(
-            modal
+    document.body.appendChild(
+        modal
+    );
+
+
+    const grid =
+        modal.querySelector(
+            '.market-grid'
         );
 
 
-        const grid =
-            modal.querySelector(
-                '.market-grid'
-            );
+    marketCars.forEach(
+        car => {
+
+            const card =
+                document.createElement(
+                    'div'
+                );
 
 
-        marketCars.forEach(
-            car => {
-
-                const card =
-                    document.createElement(
-                        'div'
-                    );
+            card.className =
+                'market-card';
 
 
-                card.className =
-                    'market-card';
-
-
-                card.innerHTML = `
+            card.innerHTML = `
 
                     <div class="market-name">
                         ${car.name}
@@ -1671,86 +1311,86 @@ function sellCar(id) {
                 `;
 
 
-                card
-                    .querySelector(
-                        '[data-buy]'
-                    )
-                    .addEventListener(
-                        'click',
-                        () => {
+            card
+                .querySelector(
+                    '[data-buy]'
+                )
+                .addEventListener(
+                    'click',
+                    () => {
 
-                            buyCar(
-                                car,
-                                modal
-                            );
+                        buyCar(
+                            car,
+                            modal
+                        );
 
-                        }
-                    );
-
-
-                grid.appendChild(
-                    card
+                    }
                 );
+
+
+            grid.appendChild(
+                card
+            );
+
+        }
+    );
+
+
+    modal
+        .querySelector(
+            '[data-close]'
+        )
+        .addEventListener(
+            'click',
+            () => {
+
+                modal.remove();
+
+                currentPage =
+                    'garage';
+
+                renderUI();
 
             }
         );
 
+}
+function buyCar(marketCar, marketModal) {
+    const newCar = buyPlayerCar(marketCar);
 
-        modal
-            .querySelector(
-                '[data-close]'
-            )
-            .addEventListener(
-                'click',
-                () => {
-
-                    modal.remove();
-
-                    currentPage =
-                        'garage';
-
-                    renderUI();
-
-                }
-            );
-
-    }
-    function buyCar(marketCar, marketModal) {
-        const newCar = buyPlayerCar(marketCar);
-
-        if (!newCar) {
-            showNotice('Недостаточно денег');
-            return;
-        }
-
-        marketModal.remove();
-
-        renderGarageCars();
-
-        currentPage = 'garage';
-
-        renderUI();
-
-        showNotice(`${newCar.name} добавлена в гараж`);
+    if (!newCar) {
+        showNotice('Недостаточно денег');
+        return;
     }
 
-    function openTuning() {
+    marketModal.remove();
 
-        const car =
-            getMainCar();
+    renderGarageCars();
+
+    currentPage = 'garage';
+
+    renderUI();
+
+    showNotice(`${newCar.name} добавлена в гараж`);
+}
+
+function openTuning() {
+
+    const car =
+        getMainCar();
 
 
-        const modal =
-            document.createElement(
-                'div'
-            );
+    const modal =
+        document.createElement(
+            'div'
+        );
 
 
-        modal.className =
-            'modal';
+    modal.className =
+        'modal';
 
 
-        modal.innerHTML = `
+    modal.innerHTML = `
 
             <div class="modal-window">
 
@@ -1771,10 +1411,9 @@ function sellCar(id) {
 
                 <div class="choice-window">
 
-                    ${
-                        car
+                    ${car
 
-                        ? `
+            ? `
 
                             <div class="choice-title">
 
@@ -1803,9 +1442,9 @@ function sellCar(id) {
 
                         `
 
-                        :
+            :
 
-                        `
+            `
 
                             <div class="choice-title">
                                 У вас нет основной машины
@@ -1817,7 +1456,7 @@ function sellCar(id) {
 
                         `
 
-                    }
+        }
 
                 </div>
 
@@ -1826,96 +1465,96 @@ function sellCar(id) {
         `;
 
 
-        document.body.appendChild(
-            modal
+    document.body.appendChild(
+        modal
+    );
+
+
+    modal
+        .querySelector(
+            '[data-close]'
+        )
+        .addEventListener(
+            'click',
+            () => {
+
+                modal.remove();
+
+                currentPage =
+                    'garage';
+
+                renderUI();
+
+            }
         );
 
 
-        modal
-            .querySelector(
-                '[data-close]'
-            )
-            .addEventListener(
-                'click',
-                () => {
-
-                    modal.remove();
-
-                    currentPage =
-                        'garage';
-
-                    renderUI();
-
-                }
-            );
+    const upgrade =
+        modal.querySelector(
+            '[data-upgrade]'
+        );
 
 
-        const upgrade =
-            modal.querySelector(
-                '[data-upgrade]'
-            );
+    if (upgrade) {
 
+        upgrade.addEventListener(
+            'click',
+            () => {
 
-        if (upgrade) {
-
-            upgrade.addEventListener(
-                'click',
-                () => {
-
-                    if (
-                        playerState.money < 10000
-                    ) {
-
-                        showNotice(
-                            'Недостаточно денег'
-                        );
-
-                        return;
-
-                    }
-
-
-                    playerState.money -= 10000;
-
-
-                    car.horsepower += 10;
-
-                    car.maxSpeed += 5;
-
-
-                    modal.remove();
-
-                    renderUI();
-
+                if (
+                    playerState.money < 10000
+                ) {
 
                     showNotice(
-                        'Двигатель улучшен'
+                        'Недостаточно денег'
                     );
 
-                }
-            );
+                    return;
 
-        }
+                }
+
+
+                playerState.money -= 10000;
+
+
+                car.horsepower += 10;
+
+                car.maxSpeed += 5;
+
+
+                modal.remove();
+
+                renderUI();
+
+
+                showNotice(
+                    'Двигатель улучшен'
+                );
+
+            }
+        );
 
     }
 
-    function openRaces() {
+}
 
-        const car =
-            getMainCar();
+function openRaces() {
 
-
-        const modal =
-            document.createElement(
-                'div'
-            );
+    const car =
+        getMainCar();
 
 
-        modal.className =
-            'modal';
+    const modal =
+        document.createElement(
+            'div'
+        );
 
 
-        modal.innerHTML = `
+    modal.className =
+        'modal';
+
+
+    modal.innerHTML = `
 
             <div class="modal-window">
 
@@ -1936,10 +1575,9 @@ function sellCar(id) {
 
                 <div class="choice-window">
 
-                    ${
-                        car
+                    ${car
 
-                        ? `
+            ? `
 
                             <div class="choice-title">
 
@@ -1998,9 +1636,9 @@ function sellCar(id) {
 
                         `
 
-                        :
+            :
 
-                        `
+            `
 
                             <div class="choice-title">
                                 Сначала нужна основная машина
@@ -2008,7 +1646,7 @@ function sellCar(id) {
 
                         `
 
-                    }
+        }
 
                 </div>
 
@@ -2017,127 +1655,127 @@ function sellCar(id) {
         `;
 
 
-        document.body.appendChild(
-            modal
-        );
-
-
+    document.body.appendChild(
         modal
-            .querySelector(
-                '[data-close]'
-            )
-            .addEventListener(
-                'click',
-                () => {
-
-                    modal.remove();
-
-                    currentPage =
-                        'garage';
-
-                    renderUI();
-
-                }
-            );
-
-
-        modal
-            .querySelectorAll(
-                '[data-race]'
-            )
-            .forEach(
-                button => {
-
-                    button.addEventListener(
-                        'click',
-                        () => {
-
-                            const type =
-                                button.dataset.race;
-
-
-                            if (
-                                type ===
-                                'championship'
-                            ) {
-
-                                showNotice(
-                                    'Чемпионат добавим следующим этапом'
-                                );
-
-                                return;
-
-                            }
-
-
-                            const reward =
-                                type === 'street'
-                                    ? 5000
-                                    : 10000;
-
-
-                            playerState.money += reward;
-
-
-                            modal.remove();
-
-                            renderUI();
-
-
-                            showNotice(
-                                `Гонка завершена! +${reward.toLocaleString('ru-RU')} ₽`
-                            );
-
-                        }
-                    );
-
-                }
-            );
-
-    }
-
-
-    renderGarageCars();
-
-    renderUI();
-
-    window.addEventListener(
-        'resize',
-        () => {
-
-            camera.aspect =
-                window.innerWidth /
-                window.innerHeight;
-
-
-            camera.updateProjectionMatrix();
-
-
-            renderer.setSize(
-                window.innerWidth,
-                window.innerHeight
-            );
-
-        }
     );
 
-    function animate() {
 
-        requestAnimationFrame(
-            animate
+    modal
+        .querySelector(
+            '[data-close]'
+        )
+        .addEventListener(
+            'click',
+            () => {
+
+                modal.remove();
+
+                currentPage =
+                    'garage';
+
+                renderUI();
+
+            }
         );
 
 
-        controls.update();
+    modal
+        .querySelectorAll(
+            '[data-race]'
+        )
+        .forEach(
+            button => {
+
+                button.addEventListener(
+                    'click',
+                    () => {
+
+                        const type =
+                            button.dataset.race;
 
 
-        renderer.render(
-            scene,
-            camera
+                        if (
+                            type ===
+                            'championship'
+                        ) {
+
+                            showNotice(
+                                'Чемпионат добавим следующим этапом'
+                            );
+
+                            return;
+
+                        }
+
+
+                        const reward =
+                            type === 'street'
+                                ? 5000
+                                : 10000;
+
+
+                        playerState.money += reward;
+
+
+                        modal.remove();
+
+                        renderUI();
+
+
+                        showNotice(
+                            `Гонка завершена! +${reward.toLocaleString('ru-RU')} ₽`
+                        );
+
+                    }
+                );
+
+            }
+        );
+
+}
+
+
+renderGarageCars();
+
+renderUI();
+
+window.addEventListener(
+    'resize',
+    () => {
+
+        camera.aspect =
+            window.innerWidth /
+            window.innerHeight;
+
+
+        camera.updateProjectionMatrix();
+
+
+        renderer.setSize(
+            window.innerWidth,
+            window.innerHeight
         );
 
     }
+);
+
+function animate() {
+
+    requestAnimationFrame(
+        animate
+    );
 
 
-    animate();
+    controls.update();
+
+
+    renderer.render(
+        scene,
+        camera
+    );
+
+}
+
+
+animate();
 
