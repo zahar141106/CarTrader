@@ -560,11 +560,253 @@ style.textContent = `
             font-weight: 800;
         }
 
-        .small-button:hover {
+                .small-button:hover {
             color: white;
             background: #383838;
         }
 
+        @media (max-width: 768px) {
+            .topbar {
+                height: auto;
+                min-height: 104px;
+                padding: 10px 12px;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+
+            .logo {
+                font-size: 20px;
+                margin-right: 0;
+            }
+
+            .money {
+                font-size: 17px;
+            }
+
+            .nav {
+                order: 3;
+                width: 100%;
+                height: 38px;
+                overflow-x: auto;
+                scrollbar-width: none;
+            }
+
+            .nav::-webkit-scrollbar {
+                display: none;
+            }
+
+            .nav-button {
+                flex: 0 0 auto;
+                padding: 0 13px;
+                font-size: 11px;
+            }
+
+            .inventory-button {
+                top: 116px;
+                left: 12px;
+                padding: 11px 14px;
+                font-size: 11px;
+                max-width: calc(100vw - 24px);
+            }
+
+            .empty-garage {
+                width: calc(100% - 32px);
+                top: 55%;
+            }
+
+            .empty-garage-title {
+                font-size: 22px;
+            }
+
+            .empty-garage-text {
+                font-size: 13px;
+                line-height: 1.5;
+            }
+
+            .modal {
+                padding: 10px;
+            }
+
+            .modal-window {
+                width: 100%;
+                max-height: 90dvh;
+                border-radius: 8px;
+            }
+
+            .modal-header {
+                padding: 15px;
+            }
+
+            .modal-header h2 {
+                font-size: 19px;
+            }
+
+            .market-grid {
+                grid-template-columns: minmax(0, 1fr);
+                padding: 12px;
+                gap: 10px;
+            }
+
+            .market-card {
+                padding: 14px;
+            }
+
+            .car-card {
+                width: 100%;
+            }
+
+            .garage-buttons {
+                flex-wrap: wrap;
+            }
+
+            .small-button {
+                min-height: 40px;
+                font-size: 12px;
+            }
+
+            .choice-window {
+                padding: 18px;
+            }
+
+            .choice-title {
+                font-size: 18px;
+            }
+
+            .notice {
+                top: 112px;
+                width: calc(100% - 24px);
+                text-align: center;
+                padding: 11px 14px;
+                font-size: 13px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .logo {
+                font-size: 17px;
+            }
+
+            .money {
+                font-size: 15px;
+            }
+
+            .nav-button {
+                padding: 0 10px;
+                font-size: 10px;
+            }
+
+            .inventory-button {
+                font-size: 10px;
+                padding: 10px 12px;
+            }
+
+            .garage-buttons {
+                gap: 5px;
+            }
+
+            .small-button {
+                font-size: 10px;
+                padding: 7px 4px;
+            }
+        }
+        @media (max-width: 768px) and (orientation: landscape) {
+    .topbar {
+        height: 58px;
+        min-height: 58px;
+        padding: 6px 14px;
+        flex-wrap: nowrap;
+        gap: 12px;
+    }
+
+    .logo {
+        font-size: 18px;
+        margin-right: 5px;
+    }
+
+    .nav {
+        order: 0;
+        width: auto;
+        height: 100%;
+        flex: 1;
+        overflow-x: auto;
+    }
+
+    .nav-button {
+        padding: 0 10px;
+        font-size: 10px;
+    }
+
+    .money {
+        font-size: 16px;
+        white-space: nowrap;
+    }
+
+    .inventory-button {
+        top: 70px;
+        left: 14px;
+        padding: 9px 12px;
+        font-size: 10px;
+    }
+
+    .empty-garage {
+        top: 55%;
+        max-width: 80%;
+    }
+
+    .empty-garage-title {
+        font-size: 20px;
+    }
+
+    .empty-garage-text {
+        font-size: 12px;
+    }
+
+    .modal {
+        padding: 6px;
+    }
+
+    .modal-window {
+        width: 94vw;
+        max-height: 88dvh;
+    }
+
+    .modal-header {
+        padding: 10px 15px;
+    }
+
+    .modal-header h2 {
+        font-size: 18px;
+    }
+
+    .market-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 10px;
+        gap: 8px;
+    }
+
+    .market-card {
+        padding: 10px;
+    }
+
+    .choice-window {
+        padding: 14px;
+    }
+
+    .choice-title {
+        font-size: 17px;
+        margin-bottom: 12px;
+    }
+
+    .choice-button {
+        padding: 11px;
+    }
+
+    .notice {
+        top: 66px;
+        font-size: 11px;
+        padding: 9px 12px;
+    }
+}
     `;
 
 document.head.appendChild(style);
