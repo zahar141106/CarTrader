@@ -1,4 +1,3 @@
-
 export const playerState = {
     money: 1000000,
     playerCars: [],
