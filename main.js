@@ -3,6 +3,7 @@ import { showNotice } from './src/notifications.js';
 import { renderGarageUI } from './src/garageUI.js';
 import { renderGarageCars } from './src/garageCars.js';
 import { createGarageActions } from './src/garageActions.js';
+import { createMarket } from './src/market.js';
 import { updateCarInfo } from './src/carInfo.js';
 import { marketCars } from './src/cars.js';
 import './src/garage.js';
@@ -12,8 +13,7 @@ import { scene, camera, renderer, controls } from './src/scene.js';
 import './src/styles.js';
 
 
-const ui =
-    document.createElement('div');
+const ui = document.createElement('div');
 
 ui.id = 'game-ui';
 
@@ -25,17 +25,17 @@ document.body.appendChild(ui);
 
 let currentPage = 'garage';
 
+function setCurrentPage(page) {
+    currentPage = page;
+}
+
 function renderUI() {
 
     ui.innerHTML = '';
 
-    const topbar =
-        document.createElement('div');
+    const topbar = document.createElement('div');
 
-
-    topbar.className =
-        'topbar';
-
+    topbar.className = 'topbar';
 
     topbar.innerHTML = `
 
@@ -85,23 +85,15 @@ function renderUI() {
     ui.appendChild(topbar);
 
 
-    if (
-        currentPage === 'garage'
-    ) {
+    if (currentPage === 'garage') {
 
         renderGarageUI({ ui, playerState, getMainCar, getResaleCar, createCarCard, setMainCar, setResaleCar, sellCar, showNotice }); }
 
-    document
-        .querySelectorAll('.nav-button')
-        .forEach(button => {
+    document.querySelectorAll('.nav-button').forEach(button => {
 
-            button.addEventListener(
-                'click',
-                () => {
+            button.addEventListener('click', () => {
 
-                    const page =
-                        button.dataset.page;
-
+                    const page = button.dataset.page;
 
                     openPage(page);
 
@@ -113,8 +105,7 @@ function renderUI() {
     updateCarInfo(getMainCar);
 
 }
-const { setMainCar, setResaleCar, sellCar } = 
-createGarageActions({
+const { setMainCar, setResaleCar, sellCar } = createGarageActions({
     playerState,
     selectMainCar,
     selectResaleCar,
@@ -122,6 +113,15 @@ createGarageActions({
     renderGarageCars,
     renderUI,
     showNotice
+});
+
+const { openMarket } = createMarket({
+    marketCars,
+    buyPlayerCar,
+    showNotice,
+    renderGarageCars,
+    renderUI,
+    setCurrentPage
 });
 
 function openPage(page) {
@@ -136,14 +136,13 @@ function openPage(page) {
     }
 
 
-    if (page === 'market') {
-
+   if (page === 'market') {
+    
         renderUI();
-
+    
         openMarket();
-
+        
         return;
-
     }
 
 
@@ -157,7 +156,6 @@ function openPage(page) {
 
     }
 
-
     if (page === 'races') {
 
         renderUI();
@@ -170,185 +168,13 @@ function openPage(page) {
 
 }
 
-function openMarket() {
-
-    const modal =
-        document.createElement('div');
-
-
-    modal.className =
-        'modal';
-
-
-    modal.innerHTML = `
-
-            <div class="modal-window">
-
-                <div class="modal-header">
-
-                    <h2>
-                        РЫНОК АВТОМОБИЛЕЙ
-                    </h2>
-
-                    <button
-                        class="close-button"
-                        data-close
-                    >
-                        ×
-                    </button>
-
-                </div>
-
-                <div class="market-grid"></div>
-
-            </div>
-
-        `;
-
-
-    document.body.appendChild(
-        modal
-    );
-
-
-    const grid =
-        modal.querySelector(
-            '.market-grid'
-        );
-
-
-    marketCars.forEach(
-        car => {
-
-            const card =
-                document.createElement(
-                    'div'
-                );
-
-
-            card.className =
-                'market-card';
-
-
-            card.innerHTML = `
-
-                    <div class="market-name">
-                        ${car.name}
-                    </div>
-
-                    <div class="market-year">
-                        ${car.year}
-                    </div>
-
-                    <div class="market-price">
-                        ${car.price.toLocaleString('ru-RU')} ₽
-                    </div>
-
-                    <div class="stats">
-
-                        Мощность:
-                        ${car.horsepower} л.с.
-
-                        <br>
-
-                        Максимальная скорость:
-                        ${car.maxSpeed} км/ч
-
-                        <br>
-
-                        Состояние:
-                        ${car.condition}%
-
-                    </div>
-
-                    <button
-                        class="action-button"
-                        data-buy
-                    >
-                        КУПИТЬ
-                    </button>
-
-                `;
-
-
-            card
-                .querySelector(
-                    '[data-buy]'
-                )
-                .addEventListener(
-                    'click',
-                    () => {
-
-                        buyCar(
-                            car,
-                            modal
-                        );
-
-                    }
-                );
-
-
-            grid.appendChild(
-                card
-            );
-
-        }
-    );
-
-
-    modal
-        .querySelector(
-            '[data-close]'
-        )
-        .addEventListener(
-            'click',
-            () => {
-
-                modal.remove();
-
-                currentPage =
-                    'garage';
-
-                renderUI();
-
-            }
-        );
-
-}
-function buyCar(marketCar, marketModal) {
-    const newCar = buyPlayerCar(marketCar);
-
-    if (!newCar) {
-        showNotice('Недостаточно денег');
-        return;
-    }
-
-    marketModal.remove();
-
-    renderGarageCars();
-
-    currentPage = 'garage';
-
-    renderUI();
-
-    showNotice(`${newCar.name} добавлена в гараж`);
-}
-
 function openTuning() {
 
-    const car =
-        getMainCar();
+    const car = getMainCar();
 
+    const modal = document.createElement('div');
 
-    const modal =
-        document.createElement(
-            'div'
-        );
-
-
-    modal.className =
-        'modal';
-
+    modal.className = 'modal';
 
     modal.innerHTML = `
 
@@ -430,18 +256,11 @@ function openTuning() {
     );
 
 
-    modal
-        .querySelector(
-            '[data-close]'
-        )
-        .addEventListener(
-            'click',
-            () => {
+    modal.querySelector('[data-close]').addEventListener('click', () => {
 
                 modal.remove();
 
-                currentPage =
-                    'garage';
+                currentPage = 'garage';
 
                 renderUI();
 
@@ -449,21 +268,13 @@ function openTuning() {
         );
 
 
-    const upgrade =
-        modal.querySelector(
-            '[data-upgrade]'
-        );
-
+    const upgrade = modal.querySelector('[data-upgrade]' );
 
     if (upgrade) {
 
-        upgrade.addEventListener(
-            'click',
-            () => {
+        upgrade.addEventListener('click', () => {
 
-                if (
-                    playerState.money < 10000
-                ) {
+                if (playerState.money < 10000) {
 
                     showNotice(
                         'Недостаточно денег'
@@ -473,19 +284,15 @@ function openTuning() {
 
                 }
 
-
                 playerState.money -= 10000;
-
 
                 car.horsepower += 10;
 
                 car.maxSpeed += 5;
 
-
                 modal.remove();
 
                 renderUI();
-
 
                 showNotice(
                     'Двигатель улучшен'
@@ -500,19 +307,12 @@ function openTuning() {
 
 function openRaces() {
 
-    const car =
-        getMainCar();
+    const car = getMainCar();
 
 
-    const modal =
-        document.createElement(
-            'div'
-        );
+    const modal = document.createElement('div');
 
-
-    modal.className =
-        'modal';
-
+    modal.className = 'modal';
 
     modal.innerHTML = `
 
@@ -619,72 +419,42 @@ function openRaces() {
         modal
     );
 
-
-    modal
-        .querySelector(
-            '[data-close]'
-        )
-        .addEventListener(
-            'click',
-            () => {
+    modal.querySelector('[data-close]').addEventListener('click', () => {
 
                 modal.remove();
 
-                currentPage =
-                    'garage';
+                currentPage = 'garage';
 
                 renderUI();
 
             }
         );
 
-
-    modal
-        .querySelectorAll(
-            '[data-race]'
-        )
-        .forEach(
+    modal.querySelectorAll('[data-race]').forEach(
             button => {
 
-                button.addEventListener(
-                    'click',
-                    () => {
+                button.addEventListener('click', () => {
 
-                        const type =
-                            button.dataset.race;
+                        const type = button.dataset.race;
 
+                        if (type ==='championship') {
 
-                        if (
-                            type ===
-                            'championship'
-                        ) {
-
-                            showNotice(
-                                'Чемпионат добавим следующим этапом'
-                            );
+                            showNotice('Чемпионат добавим следующим этапом');
 
                             return;
 
                         }
 
 
-                        const reward =
-                            type === 'street'
-                                ? 5000
-                                : 10000;
-
+                        const reward = type === 'street' ? 5000 : 10000;
 
                         playerState.money += reward;
-
 
                         modal.remove();
 
                         renderUI();
 
-
-                        showNotice(
-                            `Гонка завершена! +${reward.toLocaleString('ru-RU')} ₽`
-                        );
+                        showNotice(`Гонка завершена! +${reward.toLocaleString('ru-RU')} ₽`);
 
                     }
                 );
@@ -694,48 +464,30 @@ function openRaces() {
 
 }
 
-
 renderGarageCars();
 
 renderUI();
 
-window.addEventListener(
-    'resize',
-    () => {
+window.addEventListener('resize', () => {
 
-        camera.aspect =
-            window.innerWidth /
-            window.innerHeight;
-
+        camera.aspect = window.innerWidth / window.innerHeight;
 
         camera.updateProjectionMatrix();
 
-
-        renderer.setSize(
-            window.innerWidth,
-            window.innerHeight
-        );
+        renderer.setSize(window.innerWidth, window.innerHeight);
 
     }
 );
 
 function animate() {
 
-    requestAnimationFrame(
-        animate
-    );
-
+    requestAnimationFrame(animate);
 
     controls.update();
 
-
-    renderer.render(
-        scene,
-        camera
-    );
+    renderer.render(scene, camera);
 
 }
-
 
 animate();
 
