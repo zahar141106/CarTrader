@@ -2,6 +2,7 @@
 import { showNotice } from './src/notifications.js';
 import { renderGarageUI } from './src/garageUI.js';
 import { renderGarageCars } from './src/garageCars.js';
+import { createGarageActions } from './src/garageActions.js';
 import { updateCarInfo } from './src/carInfo.js';
 import { marketCars } from './src/cars.js';
 import './src/garage.js';
@@ -112,65 +113,21 @@ function renderUI() {
     updateCarInfo(getMainCar);
 
 }
-
-function setMainCar(id) {
-    const car = selectMainCar(id);
-
-    if (!car) return;
-
-    renderGarageCars();
-    renderUI();
-
-    showNotice(`${car.name} теперь основная машина`);
-}
-
-function setResaleCar(id) {
-    const car = selectResaleCar(id);
-
-    if (!car) return;
-
-    renderGarageCars();
-    renderUI();
-
-    showNotice(`${car.name} назначена машиной для перепродажи`);
-}
-
-
-function sellCar(id) {
-    const car = playerState.playerCars.find(
-        item => item.id === id
-    );
-
-    if (!car) return;
-
-    const confirmed = confirm(
-        `Продать ${car.name} за ${Math.round(
-            car.price * (car.condition / 100) * 1.15
-        ).toLocaleString('ru-RU')} ₽?`
-    );
-
-    if (!confirmed) return;
-
-    const result = sellPlayerCar(id);
-
-    if (!result) return;
-
-    renderGarageCars();
-    renderUI();
-
-    showNotice(
-        `${result.car.name} продана за ${result.sellPrice.toLocaleString('ru-RU')} ₽`
-    );
-}
+const { setMainCar, setResaleCar, sellCar } = 
+createGarageActions({
+    playerState,
+    selectMainCar,
+    selectResaleCar,
+    sellPlayerCar,
+    renderGarageCars,
+    renderUI,
+    showNotice
+});
 
 function openPage(page) {
 
     currentPage = page;
-
-
-    if (
-        page === 'garage'
-    ) {
+    if (page === 'garage') {
 
         renderUI();
 
@@ -179,9 +136,7 @@ function openPage(page) {
     }
 
 
-    if (
-        page === 'market'
-    ) {
+    if (page === 'market') {
 
         renderUI();
 
@@ -192,9 +147,7 @@ function openPage(page) {
     }
 
 
-    if (
-        page === 'tuning'
-    ) {
+    if (page === 'tuning') {
 
         renderUI();
 
@@ -205,9 +158,7 @@ function openPage(page) {
     }
 
 
-    if (
-        page === 'races'
-    ) {
+    if (page === 'races') {
 
         renderUI();
 
