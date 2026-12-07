@@ -86,6 +86,17 @@ function renderUI() {
 
     ui.appendChild(topbar);
 
+    const inventoryButton = document.createElement('button');
+
+    inventoryButton.className = 'inventory-button';
+    inventoryButton.textContent = `МОИ АВТОМОБИЛИ · ${playerState.playerCars.length}`;
+
+    inventoryButton.addEventListener('click', () => {
+        garageInventory.open();
+    });
+
+    ui.appendChild(inventoryButton);
+
     if (currentPage === 'garage') {
         renderGarageUI({
             ui,
