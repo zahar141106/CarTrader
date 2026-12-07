@@ -88,8 +88,18 @@ function renderUI() {
 
 
     if (currentPage === 'garage') {
-
-        renderGarageUI({ ui, playerState, getMainCar, getResaleCar, createCarCard, setMainCar, setResaleCar, sellCar, showNotice }); }
+    renderGarageUI({
+        ui,
+        playerState,
+        getMainCar,
+        getResaleCar,
+        createCarCard,
+        setMainCar,
+        setResaleCar,
+        sellCar,
+        showNotice
+    });
+}
 
     document.querySelectorAll('.nav-button').forEach(button => {
 
@@ -143,47 +153,21 @@ const { openRaces } = createRaces({
 });
 
 function openPage(page) {
-
     currentPage = page;
-    if (page === 'garage') {
 
-        renderUI();
+    renderUI();
 
-        return;
-
-    }
-
-
-   if (page === 'market') {
-    
-        renderUI();
-    
+    if (page === 'market') {
         openMarket();
-        
-        return;
     }
-
 
     if (page === 'tuning') {
-
-        renderUI();
-
         openTuning();
-
-        return;
-
     }
 
     if (page === 'races') {
-
-        renderUI();
-
         openRaces();
-
-        return;
-
     }
-
 }
 
 renderGarageCars();
