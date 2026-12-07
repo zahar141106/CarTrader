@@ -1,4 +1,4 @@
-
+import { savePlayerState } from './storage.js';
 export function createTuning({
     getMainCar,
     playerState,
@@ -71,6 +71,8 @@ export function createTuning({
                 playerState.money -= 10000;
                 car.horsepower += 10;
                 car.maxSpeed += 5;
+
+                savePlayerState(playerState);
 
                 modal.remove();
 

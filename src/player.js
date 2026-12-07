@@ -1,9 +1,22 @@
+
+import { loadPlayerState, savePlayerState } from './storage.js';
+
+const savedState = loadPlayerState();
+
 export const playerState = {
-    money: 1000000,
-    playerCars: [],
-    mainCarId: null,
-    resaleCarId: null
+    money: Number.isFinite(savedState?.money) ? savedState.money : 1000000,
+    playerCars: savedState?.playerCars ?? [],
+    mainCarId: savedState?.mainCarId ?? null,
+    resaleCarId: savedState?.resaleCarId ?? null
 };
+
+if (!playerState.playerCars.some(car => car.id === playerState.mainCarId)) {
+    playerState.mainCarId = null;
+}
+
+if (!playerState.playerCars.some(car => car.id === playerState.resaleCarId)) {
+    playerState.resaleCarId = null;
+}
 
 export function getMainCar() {
     return playerState.playerCars.find(
@@ -30,6 +43,8 @@ export function selectMainCar(id) {
         playerState.resaleCarId = null;
     }
 
+    savePlayerState(playerState);
+
     return car;
 }
 
@@ -45,6 +60,8 @@ export function selectResaleCar(id) {
     if (playerState.mainCarId === id) {
         playerState.mainCarId = null;
     }
+
+    savePlayerState(playerState);
 
     return car;
 }
@@ -81,6 +98,8 @@ export function sellPlayerCar(id) {
         playerState.mainCarId = playerState.playerCars[0].id;
     }
 
+    savePlayerState(playerState);
+
     return {
         car,
         sellPrice
@@ -115,6 +134,8 @@ export function buyPlayerCar(marketCar) {
     ) {
         playerState.resaleCarId = newCar.id;
     }
+
+    savePlayerState(playerState);
 
     return newCar;
 }

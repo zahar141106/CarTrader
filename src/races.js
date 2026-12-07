@@ -1,4 +1,4 @@
-
+import { savePlayerState } from './storage.js';
 export function createRaces({
     getMainCar,
     playerState,
@@ -82,6 +82,8 @@ export function createRaces({
                 const reward = type === 'street' ? 5000 : 10000;
 
                 playerState.money += reward;
+                
+                savePlayerState(playerState);
 
                 modal.remove();
 
