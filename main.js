@@ -1,19 +1,24 @@
-﻿import { createCarCard } from './src/carCard.js';
-import { showNotice } from './src/notifications.js';
+﻿import { showNotice } from './src/notifications.js';
 import { renderGarageUI } from './src/garageUI.js';
 import { renderGarageCars } from './src/garageCars.js';
 import { createGarageActions } from './src/garageActions.js';
+import { createGarageInventory } from './src/garageInventory.js';
 import { createMarket } from './src/market.js';
-import { createRaces } from './src/races.js';   
+import { createRaces } from './src/races.js';
 import { updateCarInfo } from './src/carInfo.js';
 import { marketCars } from './src/cars.js';
 import { createTuning } from './src/tuning.js';
 import './src/garage.js';
-import { playerState, getMainCar, getResaleCar, selectMainCar, selectResaleCar, sellPlayerCar, buyPlayerCar } from './src/player.js';
+import {
+    playerState,
+    getMainCar,
+    selectMainCar,
+    selectResaleCar,
+    sellPlayerCar,
+    buyPlayerCar
+} from './src/player.js';
 import { scene, camera, renderer, controls } from './src/scene.js';
-
 import './src/styles.js';
-
 
 const ui = document.createElement('div');
 
@@ -26,13 +31,13 @@ ui.style.zIndex = '100';
 document.body.appendChild(ui);
 
 let currentPage = 'garage';
+let garageInventory;
 
 function setCurrentPage(page) {
     currentPage = page;
 }
 
 function renderUI() {
-
     ui.innerHTML = '';
 
     const topbar = document.createElement('div');
@@ -40,81 +45,64 @@ function renderUI() {
     topbar.className = 'topbar';
 
     topbar.innerHTML = `
+        <div class="logo">
+            CAR <span>TRADER</span>
+        </div>
 
-            <div class="logo">
-                CAR <span>TRADER</span>
-            </div>
+        <div class="nav">
+            <button
+                class="nav-button ${currentPage === 'garage' ? 'active' : ''}"
+                data-page="garage"
+            >
+                🏠 ГАРАЖ
+            </button>
 
-            <div class="nav">
+            <button
+                class="nav-button ${currentPage === 'market' ? 'active' : ''}"
+                data-page="market"
+            >
+                🏪 РЫНОК
+            </button>
 
-                <button
-                    class="nav-button ${currentPage === 'garage' ? 'active' : ''}"
-                    data-page="garage"
-                >
-                    🏠 ГАРАЖ
-                </button>
+            <button
+                class="nav-button ${currentPage === 'tuning' ? 'active' : ''}"
+                data-page="tuning"
+            >
+                🔧 ТЮНИНГ
+            </button>
 
-                <button
-                    class="nav-button ${currentPage === 'market' ? 'active' : ''}"
-                    data-page="market"
-                >
-                    🏪 РЫНОК
-                </button>
+            <button
+                class="nav-button ${currentPage === 'races' ? 'active' : ''}"
+                data-page="races"
+            >
+                🏁 ГОНКИ
+            </button>
+        </div>
 
-                <button
-                    class="nav-button ${currentPage === 'tuning' ? 'active' : ''}"
-                    data-page="tuning"
-                >
-                    🔧 ТЮНИНГ
-                </button>
-
-                <button
-                    class="nav-button ${currentPage === 'races' ? 'active' : ''}"
-                    data-page="races"
-                >
-                    🏁 ГОНКИ
-                </button>
-
-            </div>
-
-            <div class="money">
-                ${playerState.money.toLocaleString('ru-RU')} ₽
-            </div>
-
-        `;
-
+        <div class="money">
+            ${playerState.money.toLocaleString('ru-RU')} ₽
+        </div>
+    `;
 
     ui.appendChild(topbar);
 
-
     if (currentPage === 'garage') {
-    renderGarageUI({
-        ui,
-        playerState,
-        getMainCar,
-        createCarCard,
-        setMainCar,
-        setResaleCar,
-        sellCar
-    });
-}
-
-    document.querySelectorAll('.nav-button').forEach(button => {
-
-            button.addEventListener('click', () => {
-
-                    const page = button.dataset.page;
-
-                    openPage(page);
-
-                }
-            );
-
+        renderGarageUI({
+            ui,
+            playerState
         });
+    }
+
+    ui.querySelectorAll('.nav-button').forEach(button => {
+        button.addEventListener('click', () => {
+            openPage(button.dataset.page);
+        });
+    });
 
     updateCarInfo(getMainCar);
-
+    garageInventory?.refresh();
 }
+
 const { setMainCar, setResaleCar, sellCar } = createGarageActions({
     playerState,
     selectMainCar,
@@ -123,6 +111,18 @@ const { setMainCar, setResaleCar, sellCar } = createGarageActions({
     renderGarageCars,
     renderUI,
     showNotice
+});
+
+garageInventory = createGarageInventory({
+    ui,
+    playerState,
+    setMainCar,
+    setResaleCar,
+    sellCar
+});
+
+document.addEventListener('open-garage-inventory', () => {
+    garageInventory.open();
 });
 
 const { openMarket } = createMarket({
@@ -153,6 +153,10 @@ const { openRaces } = createRaces({
 function openPage(page) {
     currentPage = page;
 
+    if (page !== 'garage') {
+        garageInventory.close();
+    }
+
     renderUI();
 
     if (page === 'market') {
@@ -169,28 +173,18 @@ function openPage(page) {
 }
 
 renderGarageCars();
-
 renderUI();
 
 window.addEventListener('resize', () => {
-
-        camera.aspect = window.innerWidth / window.innerHeight;
-
-        camera.updateProjectionMatrix();
-
-        renderer.setSize(window.innerWidth, window.innerHeight);
-
-    }
-);
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+});
 
 function animate() {
-
     requestAnimationFrame(animate);
-
     controls.update();
-
     renderer.render(scene, camera);
-
 }
 
 animate();

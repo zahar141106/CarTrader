@@ -269,6 +269,28 @@ style.textContent = `
             font-size: 15px;
         }
 
+        .inventory-button {
+            position: absolute;
+            top: 100px;
+            left: 28px;
+            padding: 14px 22px;
+            border: 1px solid rgba(255, 59, 48, .5);
+            border-radius: 8px;
+            background: rgba(15, 15, 15, .9);
+            color: white;
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            cursor: pointer;
+            pointer-events: auto;
+            transition: .2s;
+        }
+
+.inventory-button:hover {
+    background: #ff3b30;
+    border-color: #ff3b30;
+}
+
         .modal {
             position: fixed;
 

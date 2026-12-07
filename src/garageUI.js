@@ -1,12 +1,6 @@
-
 export function renderGarageUI({
     ui,
-    playerState,
-    getMainCar,
-    createCarCard,
-    setMainCar,
-    setResaleCar,
-    sellCar
+    playerState
 }) {
     if (playerState.playerCars.length === 0) {
         const empty = document.createElement('div');
@@ -28,44 +22,16 @@ export function renderGarageUI({
         return;
     }
 
-    const bottom = document.createElement('div');
+    const inventoryButton = document.createElement('button');
 
-    bottom.className = 'bottom-panel';
+    inventoryButton.className = 'inventory-button';
+    inventoryButton.textContent = `МОИ АВТОМОБИЛИ · ${playerState.playerCars.length}`;
 
-    const main = getMainCar();
-    const resale = playerState.playerCars.find(
-        car => car.id === playerState.resaleCarId
-    );
-
-    const handlers = {
-        setMainCar,
-        setResaleCar,
-        sellCar
-    };
-
-    if (main) {
-        bottom.appendChild(
-            createCarCard(main, 'main', handlers)
-        );
-    }
-
-    if (resale) {
-        bottom.appendChild(
-            createCarCard(resale, 'resale', handlers)
-        );
-    }
-
-    const otherCars = playerState.playerCars.filter(
-        car =>
-            car.id !== playerState.mainCarId &&
-            car.id !== playerState.resaleCarId
-    );
-
-    otherCars.forEach(car => {
-        bottom.appendChild(
-            createCarCard(car, 'other', handlers)
+    inventoryButton.addEventListener('click', () => {
+        document.dispatchEvent(
+            new CustomEvent('open-garage-inventory')
         );
     });
 
-    ui.appendChild(bottom);
+    ui.appendChild(inventoryButton);
 }
