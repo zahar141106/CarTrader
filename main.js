@@ -92,12 +92,10 @@ function renderUI() {
         ui,
         playerState,
         getMainCar,
-        getResaleCar,
         createCarCard,
         setMainCar,
         setResaleCar,
-        sellCar,
-        showNotice
+        sellCar
     });
 }
 
