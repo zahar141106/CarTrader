@@ -1,4 +1,5 @@
-﻿import { renderGarageCars } from './src/garageCars.js';
+﻿import { showNotice } from './src/notifications.js';
+import { renderGarageCars } from './src/garageCars.js';
 import { marketCars } from './src/cars.js';
 import './src/garage.js';
 import { playerState, getMainCar, getResaleCar, selectMainCar, selectResaleCar, sellPlayerCar, buyPlayerCar } from './src/player.js';
@@ -17,48 +18,6 @@ ui.style.inset = '0';
 ui.style.zIndex = '100';
 
 document.body.appendChild(ui);
-
-function showNotice(text) {
-
-    const old =
-        document.querySelector(
-            '.notice'
-        );
-
-
-    if (old) {
-        old.remove();
-    }
-
-
-    const notice =
-        document.createElement('div');
-
-
-    notice.className =
-        'notice';
-
-
-    notice.textContent =
-        text;
-
-
-    document.body.appendChild(
-        notice
-    );
-
-
-    setTimeout(
-        () => {
-
-            notice.remove();
-
-        },
-        2500
-    );
-
-}
-
 
 let currentPage = 'garage';
 
@@ -1227,5 +1186,6 @@ function animate() {
 
 
 animate();
+
 
 
