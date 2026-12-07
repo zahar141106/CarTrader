@@ -1,14 +1,9 @@
-
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-
-// SCENE
 
 export const scene = new THREE.Scene();
 
 scene.background = new THREE.Color(0x090909);
-
-// CAMERA
 
 export const camera = new THREE.PerspectiveCamera(
     50,
@@ -18,8 +13,6 @@ export const camera = new THREE.PerspectiveCamera(
 );
 
 camera.position.set(13, 6, 13);
-
-// RENDERER
 
 export const renderer = new THREE.WebGLRenderer({
     antialias: true
@@ -48,8 +41,6 @@ renderer.toneMappingExposure = 1.1;
 
 document.body.appendChild(renderer.domElement);
 
-// CONTROLS
-
 export const controls = new OrbitControls(
     camera,
     renderer.domElement
@@ -63,8 +54,6 @@ controls.maxPolarAngle = Math.PI / 2.05;
 controls.minPolarAngle = 0.35;
 
 controls.target.set(0, 1.2, 0);
-
-// LIGHTING
 
 const ambient = new THREE.HemisphereLight(
     0xffffff,
@@ -86,8 +75,6 @@ mainLight.shadow.mapSize.width = 512;
 mainLight.shadow.mapSize.height = 512;
 
 scene.add(mainLight);
-
-// MATERIALS
 
 export const floorMaterial = new THREE.MeshStandardMaterial({
     color: 0x363636,
