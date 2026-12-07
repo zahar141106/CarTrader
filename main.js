@@ -1,13 +1,11 @@
-    import * as THREE from 'three';
+﻿    import * as THREE from 'three';
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     import { marketCars } from './src/cars.js';
-    import { playerState } from './src/player.js';
     import { playerState, getMainCar, getResaleCar, selectMainCar, selectResaleCar, sellPlayerCar, buyPlayerCar } from './src/player.js';
+    const scene = new THREE.Scene();
 
-    scene.background =
-        new THREE.Color(0x090909);
-
+    scene.background = new THREE.Color(0x090909);
 
     const camera =
         new THREE.PerspectiveCamera(
@@ -832,12 +830,12 @@ mainLight.shadow.mapSize.height =
 
         const carsToRender = [];
 
-        const main = playerCars.find(
-            car => car.id === mainCarId
+        const main = playerState.playerCars.find(
+            car => car.id === playerState.mainCarId
         );
 
-        const resale = playerCars.find(
-            car => car.id === resaleCarId
+        const resale = playerState.playerCars.find(
+            car => car.id === playerState.resaleCarId
         );
 
         if (main) {
@@ -854,10 +852,10 @@ mainLight.shadow.mapSize.height =
             });
         }
 
-        playerCars.forEach(car => {
+        playerState.playerCars.forEach(car => {
             if (
-                car.id !== mainCarId &&
-                car.id !== resaleCarId
+                car.id !== playerState.mainCarId &&
+                car.id !== playerState.resaleCarId
             ) {
                 carsToRender.push({
                     car,
@@ -1646,7 +1644,7 @@ mainLight.shadow.mapSize.height =
                 <br><br>
 
                 Всего автомобилей:
-                ${playerCars.length}
+                ${playerState.playerCars.length}
 
                 <br><br>
 
@@ -1694,7 +1692,7 @@ mainLight.shadow.mapSize.height =
             });
 
         if (
-            playerCars.length === 0
+            playerState.playerCars.length === 0
         ) {
 
             const empty =
@@ -1767,10 +1765,10 @@ mainLight.shadow.mapSize.height =
         }
 
         const otherCars =
-            playerCars.filter(
+            playerState.playerCars.filter(
                 car =>
-                    car.id !== mainCarId &&
-                    car.id !== resaleCarId
+                    car.id !== playerState.mainCarId &&
+                    car.id !== playerState.resaleCarId
             );
 
 
@@ -1997,180 +1995,56 @@ mainLight.shadow.mapSize.height =
 
 }
 
-    function getMainCar() {
+function setMainCar(id) {
+    const car = selectMainCar(id);
 
-        return playerCars.find(
-            car =>
-                car.id === mainCarId
-        );
+    if (!car) return;
 
-    }
+    renderGarageCars();
+    renderUI();
 
+    showNotice(`${car.name} теперь основная машина`);
+}
 
-    function getResaleCar() {
+function setResaleCar(id) {
+    const car = selectResaleCar(id);
 
-        return playerCars.find(
-            car =>
-                car.id === resaleCarId
-        );
+    if (!car) return;
 
-    }
+    renderGarageCars();
+    renderUI();
 
-    function setMainCar(id) {
+    showNotice(`${car.name} назначена машиной для перепродажи`);
+}
 
-        const car =
-            playerCars.find(
-                item =>
-                    item.id === id
-            );
+function sellCar(id) {
+    const car = playerState.playerState.playerCars.find(
+        item => item.id === id
+    );
 
+    if (!car) return;
 
-        if (!car) {
-            return;
-        }
+    const sellPrice = Math.round(
+        car.price * (car.condition / 100) * 1.15
+    );
 
+    const confirmed = confirm(
+        `Продать ${car.name} за ${sellPrice.toLocaleString('ru-RU')} ₽?`
+    );
 
-        mainCarId = id;
+    if (!confirmed) return;
 
-        if (
-            resaleCarId === id
-        ) {
+    const result = sellPlayerCar(id);
 
-            resaleCarId = null;
+    if (!result) return;
 
-        }
+    renderGarageCars();
+    renderUI();
 
-
-        renderGarageCars();
-
-        renderUI();
-
-
-        showNotice(
-            `${car.name} теперь основная машина`
-        );
-
-    }
-
-    function setResaleCar(id) {
-
-        const car =
-            playerCars.find(
-                item =>
-                    item.id === id
-            );
-
-
-        if (!car) {
-            return;
-        }
-
-
-        resaleCarId = id;
-
-        if (
-            mainCarId === id
-        ) {
-
-            mainCarId = null;
-
-        }
-
-
-        renderGarageCars();
-
-        renderUI();
-
-
-        showNotice(
-            `${car.name} назначена машиной для перепродажи`
-        );
-
-    }
-
-
-    function sellCar(id) {
-
-        const car =
-            playerCars.find(
-                item =>
-                    item.id === id
-            );
-
-
-        if (!car) {
-            return;
-        }
-
-
-        const sellPrice =
-            Math.round(
-                car.price *
-                (car.condition / 100) *
-                1.15
-            );
-
-
-        const confirmed =
-            confirm(
-                `Продать ${car.name} за ${sellPrice.toLocaleString('ru-RU')} ₽?`
-            );
-
-
-        if (!confirmed) {
-            return;
-        }
-
-
-        playerState.money += sellPrice;
-
-
-        playerCars =
-            playerCars.filter(
-                item =>
-                    item.id !== id
-            );
-
-
-        if (
-            mainCarId === id
-        ) {
-
-            mainCarId = null;
-
-        }
-
-
-        if (
-            resaleCarId === id
-        ) {
-
-            resaleCarId = null;
-
-        }
-
-
-        if (
-            playerCars.length > 0 &&
-            mainCarId === null
-        ) {
-
-            mainCarId =
-                playerCars[0].id;
-
-        }
-
-
-        renderGarageCars();
-
-        renderUI();
-
-
-        showNotice(
-            `${car.name} продана за ${sellPrice.toLocaleString('ru-RU')} ₽`
-        );
-
-    }
+    showNotice(
+        `${result.car.name} продана за ${result.sellPrice.toLocaleString('ru-RU')} ₽`
+    );
+}
 
     function openPage(page) {
 
@@ -2373,98 +2247,23 @@ mainLight.shadow.mapSize.height =
             );
 
     }
+    function buyCar(marketCar, marketModal) {
+        const newCar = buyPlayerCar(marketCar);
 
-    function buyCar(
-        marketCar,
-        marketModal
-    ) {
-
-        if (
-            playerState.money < marketCar.price
-        ) {
-
-            showNotice(
-                'Недостаточно денег'
-            );
-
+        if (!newCar) {
+            showNotice('Недостаточно денег');
             return;
-
         }
-
-
-        playerState.money -= marketCar.price;
-
-
-        const newCar = {
-
-            id:
-                marketCar.id +
-                '_' +
-                Date.now(),
-
-            name:
-                marketCar.name,
-
-            year:
-                marketCar.year,
-
-            model:
-                marketCar.model,
-
-            price:
-                marketCar.price,
-
-            horsepower:
-                marketCar.horsepower,
-
-            maxSpeed:
-                marketCar.maxSpeed,
-
-            condition:
-                marketCar.condition
-
-        };
-
-
-        playerCars.push(
-            newCar
-        );
-
-        if (
-            mainCarId === null
-        ) {
-
-            mainCarId =
-                newCar.id;
-
-        }
-
-        else if (
-            resaleCarId === null &&
-            playerCars.length >= 2
-        ) {
-
-            resaleCarId =
-                newCar.id;
-
-        }
-
 
         marketModal.remove();
 
-
         renderGarageCars();
 
-        currentPage =
-            'garage';
+        currentPage = 'garage';
 
         renderUI();
 
-
-        showNotice(
-            `${newCar.name} добавлена в гараж`
-        );
-
+        showNotice(`${newCar.name} добавлена в гараж`);
     }
 
     function openTuning() {
@@ -2873,3 +2672,4 @@ mainLight.shadow.mapSize.height =
 
 
     animate();
+
