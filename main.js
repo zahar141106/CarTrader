@@ -9,6 +9,16 @@ import { updateCarInfo } from './src/carInfo.js';
 import { marketCars } from './src/cars.js';
 import { createTuning } from './src/tuning.js';
 import './src/garage.js';
+
+const carInfoToggle = document.getElementById('car-info-toggle');
+const carInfoPanel = document.getElementById('car-info');
+
+carInfoToggle.addEventListener('click', () => {
+    const isCollapsed = carInfoPanel.classList.toggle('mobile-collapsed');
+
+    carInfoToggle.setAttribute('aria-expanded', String(!isCollapsed));
+});
+
 import {
     playerState,
     getMainCar,
