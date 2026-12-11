@@ -1,6 +1,6 @@
-
 import { savePlayerState } from './storage.js';
 import { marketCars } from './cars.js';
+import { createRaceScene } from './raceScene.js';
 import './raceStyles.js';
 
 export function createRaces({
@@ -13,6 +13,7 @@ export function createRaces({
     resumeGarageRendering
 }) {
     let raceScreen = null;
+    let raceScene = null;
     let raceType = null;
     let animationId = null;
     let countdownTimers = [];
@@ -27,8 +28,6 @@ export function createRaces({
     let opponentSpeed = 0;
     let playerProgress = 0;
     let opponentProgress = 0;
-    let playerAcceleration = 0;
-    let opponentAcceleration = 0;
     let greenTime = 0;
     let playerStartTime = 0;
     let opponentStartDelay = 0;
@@ -36,6 +35,7 @@ export function createRaces({
     let playerCar = null;
     let opponentCar = null;
     let keys = new Set();
+    let raceStarted = false;
 
     const gearRanges = [
         [0, 42],
@@ -53,7 +53,6 @@ export function createRaces({
 
     function getOpponent(car) {
         const baseId = car.id.split('_')[0];
-
         const candidates = marketCars.filter(item => item.id !== baseId);
 
         return candidates.sort((a, b) => {
@@ -76,10 +75,19 @@ export function createRaces({
         }
     }
 
+    function disposeRaceScene() {
+        if (!raceScene) return;
+
+        raceScene.dispose();
+        raceScene = null;
+    }
+
     function removeControls() {
         window.removeEventListener('keydown', handleKeyDown);
         window.removeEventListener('keyup', handleKeyUp);
         window.removeEventListener('blur', handleBlur);
+        window.removeEventListener('resize', handleRaceResize);
+
         keys.clear();
         gasPressed = false;
     }
@@ -88,6 +96,7 @@ export function createRaces({
         stopRaceLoop();
         clearTimers();
         removeControls();
+        disposeRaceScene();
 
         if (raceScreen) {
             raceScreen.remove();
@@ -97,7 +106,9 @@ export function createRaces({
 
     function closeRace() {
         cleanupRace();
+
         raceFinished = false;
+        raceStarted = false;
         raceType = null;
 
         resumeGarageRendering();
@@ -125,14 +136,26 @@ export function createRaces({
         if (light) {
             light.classList.add('active');
         }
+
+        const lightIndexes = {
+            red: 0,
+            yellow: 1,
+            green: 2
+        };
+
+        raceScene?.setLights(lightIndexes[color]);
     }
 
     function showResult(won, falseStart = false) {
         if (raceFinished) return;
 
         raceFinished = true;
+        raceStarted = false;
+
         stopRaceLoop();
+        clearTimers();
         removeControls();
+        disposeRaceScene();
 
         const reward = raceType === 'street' ? 5000 : 10000;
 
@@ -221,6 +244,10 @@ export function createRaces({
         }
     }
 
+    function handleRaceResize() {
+        raceScene?.resize();
+    }
+
     function pressGas() {
         if (raceFinished || gasPressed) return;
 
@@ -236,8 +263,22 @@ export function createRaces({
         gasPressed = false;
     }
 
+    function getRPM() {
+        if (!raceStarted) return 1000;
+
+        const range = gearRanges[gear - 1];
+        const progress = Math.max(
+            0,
+            Math.min(1, (playerSpeed - range[0]) / (range[1] - range[0]))
+        );
+
+        return Math.round(1000 + progress * 6500);
+    }
+
     function shiftGear() {
         if (!raceStarted || raceFinished || gear >= 5) return;
+
+        const rpm = getRPM();
 
         gear++;
 
@@ -247,15 +288,15 @@ export function createRaces({
             gearElement.textContent = gear;
         }
 
-        const range = gearRanges[gear - 1];
-
-        if (playerSpeed >= range[0] && playerSpeed <= range[1]) {
-            playerAcceleration += 12;
+        if (rpm >= 5800 && rpm <= 6900) {
+            playerSpeed = Math.min(playerSpeed + 8, playerCar.maxSpeed);
             showRaceMessage('ИДЕАЛЬНОЕ ПЕРЕКЛЮЧЕНИЕ!');
         } else {
-            playerAcceleration -= 8;
+            playerSpeed = Math.max(0, playerSpeed - 4);
             showRaceMessage('НЕУДАЧНОЕ ПЕРЕКЛЮЧЕНИЕ');
         }
+
+        updateHUD();
     }
 
     function activateTurbo() {
@@ -303,9 +344,12 @@ export function createRaces({
         const opponentSpeedElement = raceScreen.querySelector('.race-opponent-speed');
         const progressElement = raceScreen.querySelector('.race-progress-player');
         const opponentProgressElement = raceScreen.querySelector('.race-progress-opponent');
-        const playerCarElement = raceScreen.querySelector('.race-player-car');
-        const opponentCarElement = raceScreen.querySelector('.race-opponent-car');
         const turboBar = raceScreen.querySelector('.race-turbo-fill');
+        const rpm = getRPM();
+
+        const rpmValue = raceScreen.querySelector('.race-rpm-value');
+        const rpmNeedle = raceScreen.querySelector('.race-tachometer-needle');
+        const shiftIndicator = raceScreen.querySelector('.race-shift-indicator');
 
         if (speedElement) {
             speedElement.textContent = `${Math.round(playerSpeed)} км/ч`;
@@ -323,16 +367,24 @@ export function createRaces({
             opponentProgressElement.style.width = `${opponentProgress * 100}%`;
         }
 
-        if (playerCarElement) {
-            playerCarElement.style.left = `${9 + playerProgress * 78}%`;
-        }
-
-        if (opponentCarElement) {
-            opponentCarElement.style.left = `${9 + opponentProgress * 78}%`;
-        }
-
         if (turboBar) {
             turboBar.style.width = `${turboUsed ? turboTime / 2.5 * 100 : 100}%`;
+        }
+
+        if (rpmValue) {
+            rpmValue.textContent = rpm.toLocaleString('ru-RU');
+        }
+
+        if (rpmNeedle) {
+            const angle = -130 + (rpm / 8000) * 260;
+            rpmNeedle.style.transform = `rotate(${angle}deg)`;
+        }
+
+        if (shiftIndicator) {
+            shiftIndicator.classList.toggle(
+                'active',
+                rpm >= 5800 && rpm <= 6900 && raceStarted
+            );
         }
     }
 
@@ -361,28 +413,34 @@ export function createRaces({
 
         if (!opponentStarted && performance.now() - greenTime >= opponentStartDelay) {
             opponentStarted = true;
-            opponentStartTime = performance.now();
         }
 
         if (opponentStarted) {
             const opponentCondition = 0.7 + opponentCar.condition / 330;
             const opponentPower = opponentCar.horsepower / 100;
-            const opponentMaxSpeed = opponentCar.maxSpeed;
 
             opponentSpeed += (25 + opponentPower * 12) *
                 opponentCondition *
                 delta;
 
-            opponentSpeed = Math.min(opponentSpeed, opponentMaxSpeed);
-            opponentProgress += (opponentSpeed / opponentMaxSpeed) * 0.00165 * delta * 60;
+            opponentSpeed = Math.min(opponentSpeed, opponentCar.maxSpeed);
+
+            opponentProgress += (opponentSpeed / opponentCar.maxSpeed) *
+                0.00165 * delta * 60;
         }
 
         if (playerStartTime > 0) {
-            playerProgress += (playerSpeed / playerCar.maxSpeed) * 0.00165 * delta * 60;
+            playerProgress += (playerSpeed / playerCar.maxSpeed) *
+                0.00165 * delta * 60;
         }
 
         playerProgress = Math.min(1, playerProgress);
         opponentProgress = Math.min(1, opponentProgress);
+
+        raceScene?.update({
+            playerProgress,
+            opponentProgress
+        });
 
         updateHUD();
 
@@ -419,29 +477,30 @@ export function createRaces({
         let count = 3;
 
         setRaceTitle('3');
+        updateLight('red');
 
-        countdownTimers.push(setInterval(() => {
+        const countdownStep = () => {
+            if (raceFinished || !raceScreen) return;
+
             count--;
 
             if (count > 0) {
                 setRaceTitle(String(count));
+                countdownTimers.push(setTimeout(countdownStep, 1000));
                 return;
             }
 
-            clearTimers();
-
-            updateLight('red');
             setRaceTitle('READY');
 
             countdownTimers.push(setTimeout(() => {
-                if (raceFinished) return;
+                if (raceFinished || !raceScreen) return;
 
                 updateLight('yellow');
                 setRaceTitle('SET');
             }, 700));
 
             countdownTimers.push(setTimeout(() => {
-                if (raceFinished) return;
+                if (raceFinished || !raceScreen) return;
 
                 updateLight('green');
                 setRaceTitle('GO!');
@@ -451,13 +510,13 @@ export function createRaces({
                 playerStartTime = greenTime;
                 opponentStartDelay = 300 + Math.random() * 450;
 
+                updateHUD();
                 startRaceLoop();
             }, 1400));
-        }, 1000));
-    }
+        };
 
-    let raceStarted = false;
-    let opponentStartTime = 0;
+        countdownTimers.push(setTimeout(countdownStep, 1000));
+    }
 
     function startActualRace() {
         raceStarted = false;
@@ -470,11 +529,8 @@ export function createRaces({
         opponentSpeed = 0;
         playerProgress = 0;
         opponentProgress = 0;
-        playerAcceleration = 0;
-        opponentAcceleration = 0;
         playerStartTime = 0;
         opponentStarted = false;
-        opponentStartTime = 0;
 
         raceScreen.innerHTML = `
             <div class="race-header">
@@ -493,27 +549,6 @@ export function createRaces({
                     <div class="race-light-yellow"></div>
                     <div class="race-light-green"></div>
                 </div>
-
-                <div class="race-lane race-lane-player">
-                    <div class="race-car race-player-car">
-                        <div class="race-car-label">${playerCar.name}</div>
-                        <div class="race-car-body"></div>
-                        <div class="race-wheel race-wheel-left"></div>
-                        <div class="race-wheel race-wheel-right"></div>
-                    </div>
-                </div>
-
-                <div class="race-lane race-lane-opponent">
-                    <div class="race-car race-opponent-car">
-                        <div class="race-car-label">${opponentCar.name}</div>
-                        <div class="race-car-body"></div>
-                        <div class="race-wheel race-wheel-left"></div>
-                        <div class="race-wheel race-wheel-right"></div>
-                    </div>
-                </div>
-
-                <div class="race-start-line"></div>
-                <div class="race-finish-line"></div>
             </div>
 
             <div class="race-dashboard">
@@ -530,6 +565,21 @@ export function createRaces({
                         <span>ПЕРЕДАЧА</span>
                         <strong class="race-gear-value">1</strong>
                     </div>
+                </div>
+
+                <div class="race-tachometer">
+                    <div class="race-tachometer-label">ENGINE RPM</div>
+                    <div class="race-tachometer-gauge">
+                        <div class="race-tachometer-scale"></div>
+                        <div class="race-tachometer-needle"></div>
+                        <div class="race-tachometer-center"></div>
+                        <div class="race-shift-indicator">
+                            <span></span>
+                            SHIFT
+                        </div>
+                    </div>
+                    <div class="race-rpm-value">1 000</div>
+                    <div class="race-rpm-unit">RPM</div>
                 </div>
 
                 <div class="race-progress">
@@ -564,6 +614,37 @@ export function createRaces({
             </div>
         `;
 
+        const trackContainer = raceScreen.querySelector('.race-track');
+
+        raceScene = createRaceScene({
+            container: trackContainer,
+            playerCar,
+            opponentCar
+        });
+
+        const currentScene = raceScene;
+
+        currentScene.carsReady.then(() => {
+            if (
+                raceFinished ||
+                !raceScreen ||
+                raceScene !== currentScene ||
+                !raceScreen.contains(trackContainer)
+            ) {
+                return;
+            }
+
+            currentScene.resize();
+            currentScene.render();
+            startCountdown();
+        }).catch(error => {
+            console.error('Ошибка загрузки автомобилей для гонки:', error);
+            showNotice('Не удалось загрузить модели автомобилей');
+            setRaceTitle('ОШИБКА ЗАГРУЗКИ');
+        });
+
+        window.addEventListener('resize', handleRaceResize);
+
         raceScreen.querySelector('.race-exit-button')
             .addEventListener('click', closeRace);
 
@@ -588,7 +669,7 @@ export function createRaces({
         window.addEventListener('keyup', handleKeyUp);
         window.addEventListener('blur', handleBlur);
 
-        startCountdown();
+        updateHUD();
     }
 
     function startRace(type) {

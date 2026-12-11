@@ -23,7 +23,7 @@ export const marketCars = [
         id: 'a8',
         name: 'Audi A8',
         year: 1998,
-        model: './models/auid-a8.glb',
+        model: './models/audi80.glb',
         price: 180000,
         horsepower: 193,
         maxSpeed: 225,
