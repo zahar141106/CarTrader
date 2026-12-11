@@ -1,4 +1,5 @@
-﻿import { showNotice } from './src/notifications.js';
+﻿
+import { showNotice } from './src/notifications.js';
 import { renderGarageUI } from './src/garageUI.js';
 import { renderGarageCars } from './src/garageCars.js';
 import { createGarageActions } from './src/garageActions.js';
@@ -27,6 +28,7 @@ import {
     sellPlayerCar,
     buyPlayerCar
 } from './src/player.js';
+
 import { scene, camera, renderer, controls } from './src/scene.js';
 import './src/styles.js';
 
@@ -42,6 +44,38 @@ document.body.appendChild(ui);
 
 let currentPage = 'garage';
 let garageInventory;
+
+let animationFrameId = null;
+let isGarageRunning = false;
+
+function animate() {
+    if (!isGarageRunning) return;
+
+    controls.update();
+    renderer.render(scene, camera);
+
+    animationFrameId = requestAnimationFrame(animate);
+}
+
+function pauseGarageRendering() {
+    isGarageRunning = false;
+
+    if (animationFrameId !== null) {
+        cancelAnimationFrame(animationFrameId);
+        animationFrameId = null;
+    }
+
+    controls.enabled = false;
+}
+
+function resumeGarageRendering() {
+    if (isGarageRunning) return;
+
+    controls.enabled = true;
+    isGarageRunning = true;
+
+    animate();
+}
 
 function setCurrentPage(page) {
     currentPage = page;
@@ -168,7 +202,9 @@ const { openRaces } = createRaces({
     playerState,
     showNotice,
     renderUI,
-    setCurrentPage
+    setCurrentPage,
+    pauseGarageRendering,
+    resumeGarageRendering
 });
 
 function openPage(page) {
@@ -202,10 +238,4 @@ window.addEventListener('resize', () => {
     renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
-function animate() {
-    requestAnimationFrame(animate);
-    controls.update();
-    renderer.render(scene, camera);
-}
-
-animate();
+resumeGarageRendering();
