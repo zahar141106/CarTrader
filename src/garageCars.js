@@ -106,7 +106,15 @@ function loadGarageCar(car, position, role) {
             model.position.y -= box.min.y;
             model.position.x = position.x;
             model.position.z = position.z;
-            model.rotation.y = Math.PI;
+            
+const isVaz = ['vaz2112', 'vaz2105', 'vaz2107'].some(
+    prefix => car.id.startsWith(prefix)
+);
+
+model.rotation.y = Math.PI + (isVaz ? -Math.PI / 2 : 0);
+
+console.log('CAR ORIENTATION:', car.id, model.rotation.y);
+
 
             scene.add(model);
             garageModels.push(model);
